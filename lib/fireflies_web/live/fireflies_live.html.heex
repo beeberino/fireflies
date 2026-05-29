@@ -7,15 +7,46 @@
   data-coupling={@coupling}
   data-flash-radius={@flash_radius}
   data-speed={@speed}
-  data-damping={@damping}
+  data-turn-rate={@turn_rate}
+  data-sync-model={@sync_model}
+  data-neighbor-mode={@neighbor_mode}
+  data-knn-k={@knn_k}
+  data-beta={@beta}
+  data-absorption={@absorption}
 ></canvas>
 
 <div class="controls-panel">
   <form phx-change="update-params">
+
+    <div class="section-label">Movement</div>
     <label>
-      Fireflies: <strong>{@population}</strong>
-      <input type="range" name="population" min="20" max="300" value={@population} />
+      Speed: <strong>{@speed}</strong>
+      <input type="range" name="speed" min="0" max="150" value={@speed} />
     </label>
+    <label>
+      Turn: <strong>{Float.round(@turn_rate / 10.0, 1)}</strong>
+      <input type="range" name="turn_rate" min="0" max="100" value={@turn_rate} />
+    </label>
+    <label>
+      Attract: <strong>{Float.round(@beta / 10.0, 1)}</strong>
+      <input type="range" name="beta" min="0" max="50" value={@beta} />
+    </label>
+    <label>
+      Absorb: <strong>{@absorption}</strong>
+      <input type="range" name="absorption" min="1" max="100" value={@absorption} />
+    </label>
+
+    <div class="section-divider"></div>
+
+    <div class="section-label">Sync</div>
+    <div class="toggle-row">
+      <label class={["btn-toggle", @sync_model == "pulse" && "active"]}>
+        <input type="radio" name="sync_model" value="pulse" checked={@sync_model == "pulse"} />Pulse
+      </label>
+      <label class={["btn-toggle", @sync_model == "kuramoto" && "active"]}>
+        <input type="radio" name="sync_model" value="kuramoto" checked={@sync_model == "kuramoto"} />Kuramoto
+      </label>
+    </div>
     <label>
       Period: <strong>{@period}ms</strong>
       <input type="range" name="period" min="500" max="4000" step="50" value={@period} />
@@ -24,18 +55,34 @@
       Coupling: <strong>{Float.round(@coupling / 100.0, 2)}</strong>
       <input type="range" name="coupling" min="0" max="30" value={@coupling} />
     </label>
+
+    <div class="section-divider"></div>
+
+    <div class="section-label">Neighbors</div>
+    <div class="toggle-row">
+      <label class={["btn-toggle", @neighbor_mode == "radius" && "active"]}>
+        <input type="radio" name="neighbor_mode" value="radius" checked={@neighbor_mode == "radius"} />Radius
+      </label>
+      <label class={["btn-toggle", @neighbor_mode == "knn" && "active"]}>
+        <input type="radio" name="neighbor_mode" value="knn" checked={@neighbor_mode == "knn"} />KNN
+      </label>
+    </div>
     <label>
       Radius: <strong>{@flash_radius}px</strong>
       <input type="range" name="flash_radius" min="30" max="300" step="10" value={@flash_radius} />
     </label>
     <label>
-      Speed: <strong>{@speed}</strong>
-      <input type="range" name="speed" min="0" max="60" value={@speed} />
+      K: <strong>{@knn_k}</strong>
+      <input type="range" name="knn_k" min="1" max="20" value={@knn_k} />
     </label>
+
+    <div class="section-divider"></div>
+
     <label>
-      Damping: <strong>{Float.round(@damping / 10.0, 1)}</strong>
-      <input type="range" name="damping" min="0" max="20" value={@damping} />
+      Fireflies: <strong>{@population}</strong>
+      <input type="range" name="population" min="20" max="300" value={@population} />
     </label>
+
   </form>
   <button type="button" phx-click="reset">Reset</button>
 </div>
