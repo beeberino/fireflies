@@ -6,6 +6,8 @@
   data-period={@period}
   data-coupling={@coupling}
   data-flash-radius={@flash_radius}
+  data-speed={@speed}
+  data-damping={@damping}
 ></canvas>
 
 <div class="controls-panel">
@@ -25,6 +27,14 @@
     <label>
       Radius: <strong>{@flash_radius}px</strong>
       <input type="range" name="flash_radius" min="30" max="300" step="10" value={@flash_radius} />
+    </label>
+    <label>
+      Speed: <strong>{@speed}</strong>
+      <input type="range" name="speed" min="0" max="60" value={@speed} />
+    </label>
+    <label>
+      Damping: <strong>{Float.round(@damping / 10.0, 1)}</strong>
+      <input type="range" name="damping" min="0" max="20" value={@damping} />
     </label>
   </form>
   <button type="button" phx-click="reset">Reset</button>

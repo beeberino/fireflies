@@ -5,7 +5,9 @@ defmodule FirefliesWeb.FirefliesLive do
     population: 80,
     period: 1500,
     coupling: 5,
-    flash_radius: 120
+    flash_radius: 120,
+    speed: 25,
+    damping: 5
   }
 
   def mount(_params, _session, socket) do
@@ -17,7 +19,9 @@ defmodule FirefliesWeb.FirefliesLive do
       population: parse_int(params["population"], socket.assigns.population),
       period: parse_int(params["period"], socket.assigns.period),
       coupling: parse_int(params["coupling"], socket.assigns.coupling),
-      flash_radius: parse_int(params["flash_radius"], socket.assigns.flash_radius)
+      flash_radius: parse_int(params["flash_radius"], socket.assigns.flash_radius),
+      speed: parse_int(params["speed"], socket.assigns.speed),
+      damping: parse_int(params["damping"], socket.assigns.damping)
     }
 
     socket =
@@ -27,7 +31,9 @@ defmodule FirefliesWeb.FirefliesLive do
         population: updated.population,
         period: updated.period,
         coupling: updated.coupling / 100.0,
-        flashRadius: updated.flash_radius
+        flashRadius: updated.flash_radius,
+        speed: updated.speed,
+        damping: updated.damping / 10.0
       })
 
     {:noreply, socket}

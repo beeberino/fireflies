@@ -12,15 +12,14 @@ function initFireflies(count, width, height) {
 // Mutates fireflies in place. dt = milliseconds since last frame.
 function tick(fireflies, params, dt, width, height) {
   const { period, coupling, flashRadius } = params;
-  const FRICTION = 0.5; // 1/τ; velocity correlation time τ = 2s
-  const NOISE = 25;     // random force amplitude (px/s²)
+  const { speed, damping } = params;
   const dPhase = dt / period;
 
   // Smoothed Brownian motion: random force + friction damping (Ornstein-Uhlenbeck)
   for (const f of fireflies) {
     const dtSec = dt / 1000;
-    f.vx += (Math.random() - 0.5) * NOISE * dtSec - f.vx * FRICTION * dtSec;
-    f.vy += (Math.random() - 0.5) * NOISE * dtSec - f.vy * FRICTION * dtSec;
+    f.vx += (Math.random() - 0.5) * speed * dtSec - f.vx * damping * dtSec;
+    f.vy += (Math.random() - 0.5) * speed * dtSec - f.vy * damping * dtSec;
     f.x = ((f.x + f.vx * dtSec) % width + width) % width;
     f.y = ((f.y + f.vy * dtSec) % height + height) % height;
   }
@@ -118,6 +117,8 @@ const FirefliesHook = {
       period:     parseInt(canvas.dataset.period, 10),
       coupling:   parseInt(canvas.dataset.coupling, 10) / 100,
       flashRadius: parseInt(canvas.dataset.flashRadius, 10),
+      speed:      parseInt(canvas.dataset.speed, 10),
+      damping:    parseInt(canvas.dataset.damping, 10) / 10,
     };
 
     this._fireflies = initFireflies(
@@ -153,9 +154,9 @@ const FirefliesHook = {
     });
 
     // Update params live; re-initialize fireflies only if population changed
-    this.handleEvent("update-params", ({ population, period, coupling, flashRadius }) => {
+    this.handleEvent("update-params", ({ population, period, coupling, flashRadius, speed, damping }) => {
       const prevPopulation = this._params.population;
-      this._params = { population, period, coupling, flashRadius };
+      this._params = { population, period, coupling, flashRadius, speed, damping };
       if (population !== prevPopulation) {
         this._fireflies = initFireflies(population, canvas.width, canvas.height);
       }
