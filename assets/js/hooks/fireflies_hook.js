@@ -2,16 +2,27 @@ function initFireflies(count, width, height) {
   return Array.from({ length: count }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
-    phase: Math.random(),      // random starting phase [0, 1)
-    flashIntensity: 0,         // 1.0 at fire, decays to 0
+    phase: Math.random(),
+    flashIntensity: 0,
+    angle: Math.random() * Math.PI * 2,
   }));
 }
 
 // Mutates fireflies in place. dt = milliseconds since last frame.
-function tick(fireflies, params, dt) {
+function tick(fireflies, params, dt, width, height) {
   const { period, coupling, flashRadius } = params;
+  const SPEED = 40;      // px per second
+  const TURN_RATE = 1.5; // max radians per second of heading change
   const dPhase = dt / period;
 
+  // Move each firefly along its heading, wrapping at canvas edges
+  for (const f of fireflies) {
+    f.angle += (Math.random() - 0.5) * TURN_RATE * dt / 1000;
+    f.x = ((f.x + Math.cos(f.angle) * SPEED * dt / 1000) % width + width) % width;
+    f.y = ((f.y + Math.sin(f.angle) * SPEED * dt / 1000) % height + height) % height;
+  }
+
+  // Advance all phases
   for (const f of fireflies) {
     f.phase += dPhase;
   }
@@ -117,7 +128,7 @@ const FirefliesHook = {
     const loop = (timestamp) => {
       const dt = lastTime === null ? 16 : Math.min(timestamp - lastTime, 50);
       lastTime = timestamp;
-      tick(this._fireflies, this._params, dt);
+      tick(this._fireflies, this._params, dt, canvas.width, canvas.height);
       render(ctx, canvas.width, canvas.height, this._fireflies);
       this._rafId = requestAnimationFrame(loop);
     };
