@@ -55,6 +55,34 @@ function tick(fireflies, params, dt) {
   }
 }
 
+function render(ctx, width, height, fireflies) {
+  ctx.fillStyle = "#0a0e1a";
+  ctx.fillRect(0, 0, width, height);
+
+  for (const f of fireflies) {
+    // chargeGlow ramps 0→1 during the final 30% of each cycle
+    const chargeGlow = Math.max(0, (f.phase - 0.7) / 0.3);
+    const flash = f.flashIntensity;
+
+    if (flash > 0.001) {
+      ctx.shadowColor = `rgba(255, 250, 180, ${flash})`;
+      ctx.shadowBlur = 10 + flash * 30;
+      ctx.fillStyle = `rgba(255, 255, 200, ${0.4 + flash * 0.6})`;
+    } else {
+      ctx.shadowColor = `rgba(80, 200, 80, ${0.15 + chargeGlow * 0.5})`;
+      ctx.shadowBlur = 6 + chargeGlow * 10;
+      ctx.fillStyle = `rgba(74, 124, 89, ${0.5 + chargeGlow * 0.4})`;
+    }
+
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = "transparent";
+}
+
 const FirefliesHook = {
   mounted() {
     const canvas = this.el;
@@ -87,9 +115,7 @@ const FirefliesHook = {
       const dt = lastTime === null ? 16 : Math.min(timestamp - lastTime, 50);
       lastTime = timestamp;
       tick(this._fireflies, this._params, dt);
-      // Placeholder clear — rendering added in Task 7
-      ctx.fillStyle = "#0a0e1a";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      render(ctx, canvas.width, canvas.height, this._fireflies);
       this._rafId = requestAnimationFrame(loop);
     };
     this._rafId = requestAnimationFrame(loop);
