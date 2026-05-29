@@ -91,6 +91,9 @@ const FirefliesHook = {
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      if (this._fireflies) {
+        this._fireflies = initFireflies(this._params.population, canvas.width, canvas.height);
+      }
     };
     resize();
     this._onResize = resize;
