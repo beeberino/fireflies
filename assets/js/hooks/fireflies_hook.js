@@ -1,3 +1,60 @@
+function initFireflies(count, width, height) {
+  return Array.from({ length: count }, () => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    phase: Math.random(),      // random starting phase [0, 1)
+    flashIntensity: 0,         // 1.0 at fire, decays to 0
+  }));
+}
+
+// Mutates fireflies in place. dt = milliseconds since last frame.
+function tick(fireflies, params, dt) {
+  const { period, coupling, flashRadius } = params;
+  const dPhase = dt / period;
+
+  for (const f of fireflies) {
+    f.phase += dPhase;
+  }
+
+  // Collect all fireflies whose phase crossed 1 this tick
+  const toFire = new Set();
+  for (let i = 0; i < fireflies.length; i++) {
+    if (fireflies[i].phase >= 1) toFire.add(i);
+  }
+
+  // Cascade: each firing firefly nudges neighbors; nudged neighbors may also fire
+  const fired = new Set();
+  while (toFire.size > 0) {
+    const batch = [...toFire];
+    toFire.clear();
+    for (const i of batch) {
+      if (fired.has(i)) continue;
+      fired.add(i);
+      fireflies[i].phase = 0;
+      fireflies[i].flashIntensity = 1.0;
+      const r2 = flashRadius * flashRadius;
+      for (let j = 0; j < fireflies.length; j++) {
+        if (fired.has(j)) continue;
+        const dx = fireflies[j].x - fireflies[i].x;
+        const dy = fireflies[j].y - fireflies[i].y;
+        if (dx * dx + dy * dy <= r2) {
+          fireflies[j].phase += coupling;
+          if (fireflies[j].phase >= 1 && !toFire.has(j)) toFire.add(j);
+        }
+      }
+    }
+  }
+
+  // Decay flash — Math.pow(0.001, dt/300) reaches ~0 after ~300ms
+  const decayFactor = Math.pow(0.001, dt / 300);
+  for (const f of fireflies) {
+    if (f.flashIntensity > 0) {
+      f.flashIntensity *= decayFactor;
+      if (f.flashIntensity < 0.001) f.flashIntensity = 0;
+    }
+  }
+}
+
 const FirefliesHook = {
   mounted() {
     const canvas = this.el;
@@ -11,8 +68,31 @@ const FirefliesHook = {
     this._onResize = resize;
     window.addEventListener("resize", resize);
 
-    ctx.fillStyle = "#0a0e1a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    this._params = {
+      population: parseInt(canvas.dataset.population, 10),
+      period:     parseInt(canvas.dataset.period, 10),
+      coupling:   parseInt(canvas.dataset.coupling, 10) / 100,
+      flashRadius: parseInt(canvas.dataset.flashRadius, 10),
+    };
+
+    this._fireflies = initFireflies(
+      this._params.population,
+      canvas.width,
+      canvas.height
+    );
+
+    let lastTime = null;
+
+    const loop = (timestamp) => {
+      const dt = lastTime === null ? 16 : Math.min(timestamp - lastTime, 50);
+      lastTime = timestamp;
+      tick(this._fireflies, this._params, dt);
+      // Placeholder clear — rendering added in Task 7
+      ctx.fillStyle = "#0a0e1a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      this._rafId = requestAnimationFrame(loop);
+    };
+    this._rafId = requestAnimationFrame(loop);
 
     this._ctx = ctx;
   },
