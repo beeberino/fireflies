@@ -4,22 +4,25 @@ function initFireflies(count, width, height) {
     y: Math.random() * height,
     phase: Math.random(),
     flashIntensity: 0,
-    angle: Math.random() * Math.PI * 2,
+    vx: 0,
+    vy: 0,
   }));
 }
 
 // Mutates fireflies in place. dt = milliseconds since last frame.
 function tick(fireflies, params, dt, width, height) {
   const { period, coupling, flashRadius } = params;
-  const SPEED = 40;      // px per second
-  const TURN_RATE = 1.5; // max radians per second of heading change
+  const FRICTION = 0.5; // 1/τ; velocity correlation time τ = 2s
+  const NOISE = 25;     // random force amplitude (px/s²)
   const dPhase = dt / period;
 
-  // Move each firefly along its heading, wrapping at canvas edges
+  // Smoothed Brownian motion: random force + friction damping (Ornstein-Uhlenbeck)
   for (const f of fireflies) {
-    f.angle += (Math.random() - 0.5) * TURN_RATE * dt / 1000;
-    f.x = ((f.x + Math.cos(f.angle) * SPEED * dt / 1000) % width + width) % width;
-    f.y = ((f.y + Math.sin(f.angle) * SPEED * dt / 1000) % height + height) % height;
+    const dtSec = dt / 1000;
+    f.vx += (Math.random() - 0.5) * NOISE * dtSec - f.vx * FRICTION * dtSec;
+    f.vy += (Math.random() - 0.5) * NOISE * dtSec - f.vy * FRICTION * dtSec;
+    f.x = ((f.x + f.vx * dtSec) % width + width) % width;
+    f.y = ((f.y + f.vy * dtSec) % height + height) % height;
   }
 
   // Advance all phases
