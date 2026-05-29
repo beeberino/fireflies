@@ -17,7 +17,7 @@ defmodule FirefliesWeb.Router do
   scope "/", FirefliesWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", FirefliesLive
   end
 
   # Other scopes may use custom stacks.
