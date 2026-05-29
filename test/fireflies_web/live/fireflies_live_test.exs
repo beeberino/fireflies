@@ -21,4 +21,20 @@ defmodule FirefliesWeb.FirefliesLiveTest do
     assert html =~ "<strong>80</strong>"
     assert html =~ ~s(value="80")
   end
+
+  test "update-params event updates displayed controls", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/")
+
+    html =
+      render_change(view, "update-params", %{
+        "population" => "150",
+        "period" => "2000",
+        "coupling" => "10",
+        "flash_radius" => "200"
+      })
+
+    assert html =~ "<strong>150</strong>"
+    assert html =~ "<strong>2000ms</strong>"
+    assert html =~ ~s(value="150")
+  end
 end
