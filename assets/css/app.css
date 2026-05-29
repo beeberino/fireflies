@@ -103,3 +103,63 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+#fireflies-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.controls-panel {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 16px 20px;
+  border-radius: 10px;
+  color: #e0e0e0;
+  font-family: monospace;
+  font-size: 13px;
+  z-index: 10;
+  min-width: 230px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.controls-panel label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  gap: 6px;
+}
+
+.controls-panel label strong {
+  min-width: 56px;
+  text-align: right;
+  color: #aef;
+}
+
+.controls-panel input[type="range"] {
+  width: 100%;
+  accent-color: #7fc;
+  margin-top: 2px;
+}
+
+.controls-panel button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px;
+  background: rgba(120, 255, 180, 0.12);
+  border: 1px solid rgba(120, 255, 180, 0.3);
+  border-radius: 6px;
+  color: #7fc;
+  cursor: pointer;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.controls-panel button:hover {
+  background: rgba(120, 255, 180, 0.22);
+}
