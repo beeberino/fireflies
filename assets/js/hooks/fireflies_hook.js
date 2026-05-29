@@ -121,6 +121,37 @@ const FirefliesHook = {
     this._rafId = requestAnimationFrame(loop);
 
     this._ctx = ctx;
+
+    // Force-fire all fireflies within flashRadius of the click point
+    canvas.addEventListener("mousedown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const r2 = this._params.flashRadius ** 2;
+      for (const f of this._fireflies) {
+        if ((f.x - mx) ** 2 + (f.y - my) ** 2 <= r2) {
+          f.phase = 1;
+        }
+      }
+    });
+
+    // Update params live; re-initialize fireflies only if population changed
+    this.handleEvent("update-params", ({ population, period, coupling, flashRadius }) => {
+      const prevPopulation = this._params.population;
+      this._params = { population, period, coupling, flashRadius };
+      if (population !== prevPopulation) {
+        this._fireflies = initFireflies(population, canvas.width, canvas.height);
+      }
+    });
+
+    // Re-randomize all firefly positions and phases
+    this.handleEvent("reset", () => {
+      this._fireflies = initFireflies(
+        this._params.population,
+        canvas.width,
+        canvas.height
+      );
+    });
   },
 
   destroyed() {
